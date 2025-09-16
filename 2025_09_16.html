@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>急诊科签到表 - 2025.09.16</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #2ecc71, #3498db, #9b59b6);
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        h3 {
+            font-size: 16px;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+        .info-bar {
+            background-color: #f8f9fa;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .info-item {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        .info-item strong {
+            color: #2c3e50;
+            margin-right: 5px;
+        }
+        .table-container {
+            overflow-x: auto;
+            padding: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            background: white;
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 12px 8px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        th {
+            background: linear-gradient(to bottom, #f5f5f5, #e0e0e0);
+            color: #34495e;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f9ff;
+        }
+        .signature-cell {
+            height: 90px;
+            position: relative;
+            min-width: 120px;
+        }
+        .signature-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .sign-btn {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            border: 2px dashed #adb5bd;
+            border-radius: 8px;
+            color: #6c757d;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .sign-btn:hover {
+            background: linear-gradient(to bottom, #e9ecef, #dee2e6);
+            border-color: #3498db;
+            color: #3498db;
+        }
+        .sign-btn i {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        .signature-img-container {
+            position: relative;
+            margin-bottom: 8px;
+        }
+        .signature-img {
+            max-width: 100%;
+            max-height: 60px;
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .clear-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .clear-btn:hover {
+            background-color: #ee5253;
+        }
+
+        /* 签名面板样式 */
+        #signature-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #signature-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        #signature-pad {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            width: 95%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+        #signature-modal.active #signature-pad {
+            transform: translateY(0);
+        }
+        #signature-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #signature-title i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        #signature-canvas-container {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+            touch-action: none;
+        }
+        #signature-canvas {
+            display: block;
+            background-color: white;
+            width: 100%;
+            height: 200px;
+            cursor: crosshair;
+        }
+        .signature-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+        .signature-controls button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        .signature-controls button i {
+            margin-right: 8px;
+        }
+        #clear-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        #clear-btn:hover {
+            background-color: #c0392b;
+        }
+        #save-btn {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+        #save-btn:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+        }
+        #cancel-btn {
+            background-color: #95a5a6;
+            color: white;
+        }
+        #cancel-btn:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            th, td {
+                padding: 10px 6px;
+                font-size: 13px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            h2 {
+                font-size: 18px;
+            }
+            .info-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .signature-controls {
+                flex-direction: column;
+            }
+            .signature-controls button {
+                width: 100%;
+            }
+        }
+
+        /* 底部提示 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+            border-top: 1px solid #eaeaea;
+            background-color: #f8f9fa;
+        }
+        .instructions {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        .instruction-item i {
+            margin-right: 5px;
+            color: #3498db;
+        }
+
+        /* 签名质量提示 */
+        .signature-quality {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>福建医科大学附属第二医院</h1>
+            <h2>急诊科签到表</h2>
+            <h3>2025年09月16日 - 院周会传达，登革热、基孔肯雅热学习</h3>
+        </div>
+
+        <div class="info-bar">
+            <div class="info-item"><strong><i class="fas fa-user-md"></i> 主讲人/主持人:</strong> 魏冠、陈立松</div>
+            <div class="info-item"><strong><i class="fas fa-award"></i> 职称:</strong> 主任</div>
+            <div class="info-item"><strong><i class="fas fa-map-marker-alt"></i> 地点:</strong> 急诊科办公室</div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>工号</th>
+                        <th>姓名</th>
+                        <th>签到</th>
+                        <th>工号</th>
+                        <th>姓名</th>
+                        <th>签到</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>B2126</td>
+                        <td>魏冠</td>
+                        <td class="signature-cell" id="cell-B2126">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2126">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2107</td>
+                        <td>徐诗雄</td>
+                        <td class="signature-cell" id="cell-B2107">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2107">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2103</td>
+                        <td>蔡凯晋</td>
+                        <td class="signature-cell" id="cell-B2103">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2103">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2102</td>
+                        <td>孙文栋</td>
+                        <td class="signature-cell" id="cell-B2102">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2102">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2104</td>
+                        <td>郑龙灵</td>
+                        <td class="signature-cell" id="cell-B2104">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2104">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>E0606</td>
+                        <td>张国炳</td>
+                        <td class="signature-cell" id="cell-E0606">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="E0606">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2125</td>
+                        <td>谢荣芳</td>
+                        <td class="signature-cell" id="cell-B2125">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2125">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2130</td>
+                        <td>陈炳基</td>
+                        <td class="signature-cell" id="cell-B2130">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2130">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>E0604</td>
+                        <td>陈立松</td>
+                        <td class="signature-cell" id="cell-E0604">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="E0604">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2131</td>
+                        <td>欧阳奕群</td>
+                        <td class="signature-cell" id="cell-B2131">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2131">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2127</td>
+                        <td>吴玉塘</td>
+                        <td class="signature-cell" id="cell-B2127">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2127">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2132</td>
+                        <td>林清江</td>
+                        <td class="signature-cell" id="cell-B2132">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2132">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2133</td>
+                        <td>彭芳展</td>
+                        <td class="signature-cell" id="cell-B2133">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2133">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>L0884</td>
+                        <td>王长志</td>
+                        <td class="signature-cell" id="cell-L0884">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="L0884">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2134</td>
+                        <td>谢镇国</td>
+                        <td class="signature-cell" id="cell-B2134">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2134">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2135</td>
+                        <td>金少雄</td>
+                        <td class="signature-cell" id="cell-B2135">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2135">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>G1105</td>
+                        <td>蔡华寅</td>
+                        <td class="signature-cell" id="cell-G1105">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="G1105">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2137</td>
+                        <td>苏育南</td>
+                        <td class="signature-cell" id="cell-B2137">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2137">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2136</td>
+                        <td>叶禧珑</td>
+                        <td class="signature-cell" id="cell-B2136">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2136">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2139</td>
+                        <td>王佳玮</td>
+                        <td class="signature-cell" id="cell-B2139">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2139">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2138</td>
+                        <td>吴志国</td>
+                        <td class="signature-cell" id="cell-B2138">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2138">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2140</td>
+                        <td>潘德艺</td>
+                        <td class="signature-cell" id="cell-B2140">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2140">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2149</td>
+                        <td>苏自强</td>
+                        <td class="signature-cell" id="cell-B2149">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2149">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2143</td>
+                        <td>黄晓磊</td>
+                        <td class="signature-cell" id="cell-B2143">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2143">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2152</td>
+                        <td>庄小娥</td>
+                        <td class="signature-cell" id="cell-B2152">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2152">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2144</td>
+                        <td>苏世清</td>
+                        <td class="signature-cell" id="cell-B2144">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2144">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2150</td>
+                        <td>徐荣艺</td>
+                        <td class="signature-cell" id="cell-B2150">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2150">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2148</td>
+                        <td>杨锦锋</td>
+                        <td class="signature-cell" id="cell-B2148">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2148">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2151</td>
+                        <td>张云祥</td>
+                        <td class="signature-cell" id="cell-B2151">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2151">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2147</td>
+                        <td>曾荣耀</td>
+                        <td class="signature-cell" id="cell-B2147">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2147">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>D1609</td>
+                        <td>吴东海</td>
+                        <td class="signature-cell" id="cell-D1609">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="D1609">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2156</td>
+                        <td>陈家乐</td>
+                        <td class="signature-cell" id="cell-B2156">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2156">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2153</td>
+                        <td>李海丽</td>
+                        <td class="signature-cell" id="cell-B2153">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2153">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2157</td>
+                        <td>曾华火</td>
+                        <td class="signature-cell" id="cell-B2157">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2157">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2155</td>
+                        <td>郑世滩</td>
+                        <td class="signature-cell" id="cell-B2155">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2155">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2158</td>
+                        <td>许泽波</td>
+                        <td class="signature-cell" id="cell-B2158">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2158">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>L22009</td>
+                        <td>徐若璞</td>
+                        <td class="signature-cell" id="cell-L22009">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="L22009">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2159</td>
+                        <td>林至尊</td>
+                        <td class="signature-cell" id="cell-B2159">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2159">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2165</td>
+                        <td>郑雨馨</td>
+                        <td class="signature-cell" id="cell-B2165">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2165">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>B2164</td>
+                        <td>陈凯凯</td>
+                        <td class="signature-cell" id="cell-B2164">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2164">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>B2166</td>
+                        <td>林欣怡</td>
+                        <td class="signature-cell" id="cell-B2166">
+                            <div class="signature-container">
+                                <div class="sign-btn" data-id="B2166">
+                                    <i class="fas fa-signature"></i>
+                                    <span>点击签名</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td class="signature-cell"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>急诊科签到系统 &copy; 2025 福建医科大学附属第二医院</p>
+            <div class="instructions">
+                <div class="instruction-item"><i class="fas fa-mobile-alt"></i> 手机端：手指直接绘制签名</div>
+                <div class="instruction-item"><i class="fas fa-mouse"></i> 电脑端：鼠标绘制签名</div>
+                <div class="instruction-item"><i class="fas fa-save"></i> 签名后自动保存</div>
+                <div class="instruction-item"><i class="fas fa-eraser"></i> 可清除签名重新签署</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 签名模态框 -->
+    <div id="signature-modal">
+        <div id="signature-pad">
+            <div id="signature-title">
+                <i class="fas fa-pen"></i>
+                <span>请在此处签名</span>
+            </div>
+            <div id="signature-canvas-container">
+                <canvas id="signature-canvas"></canvas>
+            </div>
+            <div class="signature-quality">提示：请尽量在框内完整签名，保持清晰</div>
+            <div class="signature-controls">
+                <button id="clear-btn">
+                    <i class="fas fa-eraser"></i>
+                    <span>清除</span>
+                </button>
+                <button id="cancel-btn">
+                    <i class="fas fa-times"></i>
+                    <span>取消</span>
+                </button>
+                <button id="save-btn">
+                    <i class="fas fa-check"></i>
+                    <span>保存</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 当前签名的用户ID和单元格元素
+        let currentUserId = null;
+        let currentCellElement = null;
+
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('signature-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 设置Canvas尺寸
+        function resizeCanvas() {
+            const displayWidth = canvas.parentElement.clientWidth;
+            const displayHeight = 200;
+
+            if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+                canvas.width = displayWidth;
+                canvas.height = displayHeight;
+
+                // 重新加载已绘制的签名（如果有）
+                const savedSignature = localStorage.getItem(`signature_${currentUserId}`);
+                if (savedSignature) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = savedSignature;
+                }
+            }
+
+            // 设置绘制样式
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#000';
+        }
+
+        // 初始化Canvas
+        window.addEventListener('resize', resizeCanvas);
+
+        // 绘图变量
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // 获取触摸或鼠标位置
+        function getPosition(e) {
+            let x, y;
+            const rect = canvas.getBoundingClientRect();
+
+            if (e.type.includes('touch')) {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            } else {
+                x = e.offsetX;
+                y = e.offsetY;
+            }
+
+            return { x, y };
+        }
+
+        // 开始绘制
+        function startDrawing(e) {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPosition(e);
+            [lastX, lastY] = [pos.x, pos.y];
+        }
+
+        // 绘制
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+
+            const pos = getPosition(e);
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+
+            [lastX, lastY] = [pos.x, pos.y];
+        }
+
+        // 停止绘制
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // 添加事件监听器 - 鼠标事件
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // 添加事件监听器 - 触摸事件
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+        canvas.addEventListener('touchcancel', stopDrawing);
+
+        // 清除画布
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // 取消签名
+        document.getElementById('cancel-btn').addEventListener('click', () => {
+            hideSignatureModal();
+        });
+
+        // 保存签名
+        document.getElementById('save-btn').addEventListener('click', () => {
+            if (canvas.width === 0) return; // 画布为空
+
+            // 将签名转换为数据URL
+            const dataURL = canvas.toDataURL('image/png');
+
+            // 保存到localStorage
+            localStorage.setItem(`signature_${currentUserId}`, dataURL);
+
+            // 更新单元格显示
+            updateSignatureCell(currentUserId, dataURL);
+
+            // 隐藏签名模态框
+            hideSignatureModal();
+        });
+
+        // 更新签名单元格显示
+        function updateSignatureCell(userId, signatureData) {
+            const cell = document.getElementById(`cell-${userId}`);
+            if (!cell) return;
+
+            // 创建签名图像
+            const img = document.createElement('img');
+            img.src = signatureData;
+            img.className = 'signature-img';
+            img.alt = '签名';
+
+            // 创建清除按钮
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'clear-btn';
+            clearBtn.innerHTML = '<i class="fas fa-eraser"></i> 清除';
+            clearBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                // 清除本地存储
+                localStorage.removeItem(`signature_${userId}`);
+                // 恢复签名按钮
+                restoreSignButton(userId);
+            });
+
+            // 创建容器
+            const imgContainer = document.createElement('div');
+            imgContainer.className = 'signature-img-container';
+            imgContainer.appendChild(img);
+
+            // 更新单元格内容
+            cell.querySelector('.signature-container').innerHTML = '';
+            cell.querySelector('.signature-container').appendChild(imgContainer);
+            cell.querySelector('.signature-container').appendChild(clearBtn);
+        }
+
+        // 恢复签名按钮
+        function restoreSignButton(userId) {
+            const cell = document.getElementById(`cell-${userId}`);
+            if (!cell) return;
+
+            cell.querySelector('.signature-container').innerHTML = `
+                <div class="sign-btn" data-id="${userId}">
+                    <i class="fas fa-signature"></i>
+                    <span>点击签名</span>
+                </div>
+            `;
+
+            // 重新绑定事件
+            const signBtn = cell.querySelector('.sign-btn');
+            signBtn.addEventListener('click', function() {
+                currentUserId = userId;
+                currentCellElement = cell;
+                showSignatureModal();
+            });
+        }
+
+        // 显示签名模态框
+        function showSignatureModal() {
+            const modal = document.getElementById('signature-modal');
+            modal.classList.add('active');
+            resizeCanvas();
+
+            // 清除之前的签名或加载已保存的
+            const savedSignature = localStorage.getItem(`signature_${currentUserId}`);
+            if (savedSignature) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = savedSignature;
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // 隐藏签名模态框
+        function hideSignatureModal() {
+            const modal = document.getElementById('signature-modal');
+            modal.classList.remove('active');
+        }
+
+        // 为所有签名按钮添加点击事件
+        document.querySelectorAll('.sign-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentUserId = this.getAttribute('data-id');
+                currentCellElement = this.closest('.signature-cell');
+
+                // 显示签名模态框
+                showSignatureModal();
+            });
+        });
+
+        // 初始化：加载所有已保存的签名
+        document.querySelectorAll('.signature-cell').forEach(cell => {
+            const btn = cell.querySelector('.sign-btn');
+            if (btn) {
+                const userId = btn.getAttribute('data-id');
+                const savedSignature = localStorage.getItem(`signature_${userId}`);
+
+                if (savedSignature) {
+                    updateSignatureCell(userId, savedSignature);
+                }
+            }
+        });
+
+        // 防止页面滚动
+        document.getElementById('signature-modal').addEventListener('touchmove', function(e) {
+            if (e.target === canvas) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // 初始化Canvas尺寸
+        setTimeout(resizeCanvas, 100);
+    </script>
+</body>
+</html>
